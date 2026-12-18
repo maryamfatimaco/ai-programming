@@ -33,6 +33,9 @@
 
 Because a character-level language model learns directly from raw text patterns, it will pick up both the play's structural rules and its inconsistencies (Title Case vs. ALL CAPS speaker labels). 
 
+![Mission 01 Checkpoint](Mission%201%20a.png)
+![Mission 01 Experiment](Mission%201%20b.png)
+
 \#\#\# Comprehension Questions  
 1\. \*\*What is the model's training objective?\*\*  
    The model's objective is next-character (next-token) prediction: given a sequence of preceding characters, it predicts a probability distribution for the very next character and adjusts its weights to minimize the error between its prediction and the actual next character in the text.  
@@ -60,6 +63,9 @@ Mission 2 passed.
 * **What I expected:** I expected the `BLOCK_SIZE = 8` row to be much shorter and harder to read out of context, while `BLOCK_SIZE = 64` would show more complete phrasing, and that `vocab_size` would stay the same for both.
 * **What actually happened:** With `BLOCK_SIZE = 8`, the model only sees a tiny fragment (`' thou be'`). With `BLOCK_SIZE = 64`, it sees a much richer chunk spanning multiple lines, punctuation, and meaning (`'rant down,\nYou sleep in peace, the tyrant being slain;\nIf you do'`). In both runs, `vocab_size` remained `65`.
 * **Interpretation (context length vs. vocabulary size):** `BLOCK_SIZE` controls the model's context window—how many characters it can look at in a single sequence—without changing the alphabet (`vocab_size`) used to encode those characters.
+
+![Mission 02 Checkpoint](Mission%202%20a.png)
+![Mission 02 Experiment](Mission%202%20b.png)
 
 ### Comprehension Questions
 1. **Why do we use character tokens instead of words or subwords in this project?**
@@ -99,6 +105,9 @@ Before training produced pure random characters (e.g., `pYCXxfRkRZd...`), while 
   * **Punctuation & structure:** At 20 steps, punctuation is scattered randomly (`;`, `?`, `-`, `$`, `&`). At 500 steps, colons and newlines begin mimicking Shakespearean speaker-label formatting (`cExfikRO:\n`, `LUCous:\n`), though rare symbols like `$` and `3` still occasionally leak in.
 * **Interpretation:** Even though a bigram model can only look at the single previous character, 500 steps of training is enough for it to learn basic character transition frequencies—like which letters commonly follow one another, when spaces occur, and that colons are often followed by newlines.
 
+![Mission 03 Checkpoint](Mission%203%20a.png)
+![Mission 03 Experiment](Mission%203%20b.png)
+
 ### Comprehension Questions
 1. **Why build a bigram model first when we know it will be bad?**
    It serves as a simple, working baseline that verifies the entire training, loss, and text-generation pipeline end-to-end before adding complexity. It also gives you a clear performance benchmark to prove later improvements (like embeddings and attention) actually help.
@@ -132,6 +141,9 @@ logits:          torch.Size([32, 64, 65])
 * **What actually happened:** The identity matrix achieved a noticeably lower loss (`2.4871` vs. `3.1277`) and produced cleaner, more bigram-like words and punctuation (`is`, `by`, `my`, speaker labels with colons). The causal average produced much messier output with odd capitalization and digits/symbols.
 * **Interpretation:** A uniform, unweighted causal average treats every earlier character equally, which washes out the signal from the most recent character (the strongest immediate cue for predicting the next character). This proves that simply giving a model "memory" isn't enough—it needs *selective, learned* weighting (self-attention), which is what Mission 05 introduces.
 
+![Mission 04 Checkpoint](Mission%204%20a.png)
+![Mission 04 Experiment](Mission%204%20b.png)
+
 ### Comprehension Questions
 1. **Why is a token ID not enough? Why do we need embeddings?**
    A token ID is just an arbitrary label (like index 42 vs. index 43), so its numerical value doesn't carry any meaning or similarity between characters. Embeddings map each ID to a dense vector of learnable numbers where the model can encode useful features and relationships.
@@ -157,6 +169,9 @@ The masked causal self-attention map is strictly lower-triangular. The entire up
 * **What I expected:** I expected the upper-right triangle to fill in with non-zero weights instead of staying black, allowing early positions to see later positions.
 * **What actually happened:** Every position, including position 0, attended to future positions across the full sequence. The code ran cleanly without any shape errors or crashes.
 * **Interpretation (why low loss alone doesn't prove a setup is valid):** Without a causal mask, a language model can cheat during training by peeking at future tokens that contain the answer it is supposed to predict. It would achieve an artificially low training loss without learning how to actually predict the next token. That is why inspecting the attention map and verifying the masking logic matters just as much as watching the loss drop.
+
+![Mission 05 Checkpoint](Mission%205%20a.png)
+![Mission 05 Experiment](Mission%205%20b.png)
 
 ### Comprehension Questions
 1. **What are query, key, and value in one sentence each?**
@@ -188,6 +203,9 @@ Parameters: 816,705
 * **What I expected:** I expected the total parameter count to increase linearly with each added layer, while the embedding and output layers stayed the same size.
 * **What actually happened:** Every single Transformer block adds exactly 197,888 parameters. Going from 1 to 2 layers doubled the block parameters (197,888 to 395,776), and going from 2 to 4 layers doubled them again (395,776 to 791,552). The remaining parts of the model stayed completely fixed at 25,153 parameters regardless of depth (`223,041 - 197,888 = 25,153`).
 * **Interpretation (which parts grow and which model trains slowest):** The parts that grow with depth are the stacked Transformer blocks, specifically the multi-head self-attention projections (query, key, value, and output projection), the feed-forward network layers, and the two LayerNorm layers inside each block. The token embeddings, positional embeddings, final LayerNorm, and `lm_head` do not change with depth. The 4-layer model will train the slowest because it has nearly four times as many parameters as the 1-layer model and must pass data sequentially through all four blocks during both the forward pass and backpropagation, requiring more matrix multiplications and gradient updates per step.
+
+![Mission 06 Checkpoint](Mission%206%20a.png)
+![Mission 06 Experiment](Mission%206%20b.png)
 
 ### Comprehension Questions
 1. **Why use multiple attention heads instead of one big head?**
@@ -223,4 +241,31 @@ After training, the model generated Shakespeare-style dialogue complete with spe
     `Merving of the be the with his be the the the with more,`
     `That with must of the coust he contile did thee mine`
     `The hand the s`
-  * Temperature 0.8
+  * Temperature 0.8:
+    `KING:`
+    `You beford, come, which you that see bout to take`
+    `Ond my callears barthipher wick he to cheept`
+    `Hate away, my thanst to morrow`
+    `You shatefuld heart mile did that mire, sent, not tim`
+  * Temperature 1.2:
+    `KING:`
+    `You befordidlewing, is now this: you boay do:`
+    `Whach-a my calied`
+    `he art that nother to bardeshallate away, my.`
+    `HENRY YORKEN RIY:`
+    `Go, to firth but mil; dill, at mire, sengmin;`
+    `Stis`
+* **What I expected:** I expected the lowest temperature (`0.4`) to be the safest and most repetitive, `0.8` to be a good balance between coherence and variety, and `1.2` to be the most unpredictable with more spelling errors.
+* **What actually happened:** At temperature `0.4`, the model strongly favored very common words and got stuck repeating `"the"` and `"with"` (`"of the be the with his be the the the with more"`), even though most individual words were spelled cleanly. At temperature `0.8`, the text had much better variety and flow with realistic punctuation and fewer repetitive loops, though some made-up words appeared (`"beford"`, `"callears"`). At temperature `1.2`, the output became the most chaotic, with long invented words (`"befordidlewing"`, `"bardeshallate"`), unusual punctuation (`;`, `-`, `:`), and a sudden switch to a new speaker label (`HENRY YORKEN RIY:`).
+* **Interpretation:** Temperature rescales the logits before softmax. A lower temperature sharpens the probability distribution so the model repeatedly picks the single safest next character, leading to dull or looping text. A higher temperature flattens the distribution so rarer characters get chosen more often, increasing variety and creativity at the cost of spelling accuracy and coherence.
+
+![Mission 07 Checkpoint](Mission%207%20a.png)
+![Mission 07 Experiment](Mission%207%20b.png)
+
+### Comprehension Questions
+1. **Why do we track both train loss and val loss during training?**
+   Tracking both lets us verify that the model is actually learning general patterns rather than just memorizing the training data. When train loss keeps dropping while val loss flattens out or starts rising, that gap is a sign of overfitting.
+2. **What does `model.eval()` and `torch.no_grad()` do?**
+   `model.eval()` switches layers like Dropout into evaluation mode so they behave deterministically without randomly dropping neurons during testing or generation. `torch.no_grad()` tells PyTorch not to track gradients during the forward pass, which saves GPU memory and speeds up evaluation and generation.
+3. **What is the difference between temperature and top-k sampling?**
+   Temperature rescales all logits before softmax to make the probability distribution either sharper (more predictable) or flatter (more random). Top-k sampling completely cuts off the long tail of unlikely tokens by keeping only the `k` highest-scoring candidates and setting all other logits to negative infinity before sampling.
