@@ -200,27 +200,27 @@ Parameters: 816,705
 
 \---
 
-\#\# Mission 07 · Bring It to Life  
-\*\*Lesson:\*\* \[https\://lerabyte.github.io/llm-from-scratch/lessons/07-training.html\](https\://lerabyte.github.io/llm-from-scratch/lessons/07-training.html)
+## Mission 07 · Train and Evaluate Your Model
+**Lesson:** https://lerabyte.github.io/llm-from-scratch/lessons/07-training.html
 
-\#\#\# Checkpoint Evidence  
-\* \*\*Train / val losses finite & improving:\*\* \[Paste loss log or screenshot\]  
-\* \*\*Generated without exceeding context window:\*\* \[Confirmed / sample output\]  
-\* \*\*Low vs. high temperature comparison:\*\*  
-  \* Low temperature: \[Paste output\]  
-  \* High temperature: \[Paste output\]  
-\* \*\*Saved checkpoint file:\*\* \[filename.pt\]
+### Checkpoint Evidence
+Trained the 4-layer `GPTLanguageModel` for 2,500 steps on a T4 GPU:
+- Step    0 | train loss: 4.3354 | val loss: 4.3353
+- Step  500 | train loss: 2.2968 | val loss: 2.3103
+- Step 1000 | train loss: 2.0689 | val loss: 2.1000
+- Step 1500 | train loss: 1.9156 | val loss: 1.9939
+- Step 2000 | train loss: 1.8196 | val loss: 1.9299
+- Step 2499 | train loss: 1.7589 | val loss: 1.8914
 
-\#\#\# Experiment (Three-Stage Comparison)  
-\* \*\*Prompt used:\*\* \[Paste identical prompt\]  
-\* \*\*Random Transformer weights:\*\* \[Paste output\]  
-\* \*\*Trained bigram model:\*\* \[Paste output\]  
-\* \*\*Trained Transformer:\*\* \[Paste output\]  
-\* \*\*Analysis (spelling, punctuation, structure, consistency, and repetition):\*\* 
+After training, the model generated Shakespeare-style dialogue complete with speaker names (`SANUS:`, `POLONCESTES:`), line breaks, punctuation, and readable English words.
 
-\#\#\# Comprehension Questions  
-1\. \*\*What three questions must training answer? (What proves training worked?)\*\*  
-     
-2\. \*\*What does temperature change, and what does it not change?\*\*  
-     
-3\. \*\*Why is this a base model, not a chatbot?\*\*
+### Experiment
+* **What I changed:** Generated 180 new tokens from the same trained model, prompt (`\nKING:`), and random seed (`1337`) using three different temperature values: `0.4`, `0.8`, and `1.2` (with `top_k=20`).
+* **Outputs:**
+  * Temperature 0.4:
+    `KING:`
+    `I may for you with the so be made the way to the grace`
+    `Merving of the be the with his be the the the with more,`
+    `That with must of the coust he contile did thee mine`
+    `The hand the s`
+  * Temperature 0.8
