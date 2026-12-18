@@ -44,28 +44,30 @@ Because a character-level language model learns directly from raw text patterns,
 
 \---
 
-\#\# Mission 02 · Invent an Alphabet  
-\*\*Lesson:\*\* \[https\://lerabyte.github.io/llm-from-scratch/lessons/02-tokenizer.html\](https\://lerabyte.github.io/llm-from-scratch/lessons/02-tokenizer.html)
+## Mission 02 · Invent an Alphabet
+**Lesson:** https://lerabyte.github.io/llm-from-scratch/lessons/02-tokenizer.html
 
-\#\#\# Checkpoint Evidence  
-\<\!-- Paste your output or embed a screenshot showing shifted strings and: Mission 2 passed. \--\>  
-\[Paste checkpoint output here\]
+### Checkpoint Evidence
+'me comfort. What, Camillo there?\n\nCAMILL'
+'e comfort. What, Camillo there?\n\nCAMILLO'
+Mission 2 passed.
 
-\#\#\# Experiment  
-\* \*\*What I changed:\*\* Changed BLOCK\_SIZE from 8 to 64 and decoded a row from one batch for each.  
-\* \*\*Outputs:\*\*  
-  \* BLOCK\_SIZE \= 8: \[Paste decoded output\]  
-  \* BLOCK\_SIZE \= 64: \[Paste decoded output\]  
-\* \*\*What I expected:\*\*   
-\* \*\*What actually happened:\*\*   
-\* \*\*Interpretation (context length vs. vocabulary size):\*\* 
+### Experiment
+* **What I changed:** Changed BLOCK_SIZE from 8 to 64 and decoded a row from one batch for each.
+* **Outputs:**
+  * BLOCK_SIZE = 8 (vocab_size = 65): ' thou be'
+  * BLOCK_SIZE = 64 (vocab_size = 65): 'rant down,\nYou sleep in peace, the tyrant being slain;\nIf you do'
+* **What I expected:** I expected the `BLOCK_SIZE = 8` row to be much shorter and harder to read out of context, while `BLOCK_SIZE = 64` would show more complete phrasing, and that `vocab_size` would stay the same for both.
+* **What actually happened:** With `BLOCK_SIZE = 8`, the model only sees a tiny fragment (`' thou be'`). With `BLOCK_SIZE = 64`, it sees a much richer chunk spanning multiple lines, punctuation, and meaning (`'rant down,\nYou sleep in peace, the tyrant being slain;\nIf you do'`). In both runs, `vocab_size` remained `65`.
+* **Interpretation (context length vs. vocabulary size):** `BLOCK_SIZE` controls the model's context window—how many characters it can look at in a single sequence—without changing the alphabet (`vocab_size`) used to encode those characters.
 
-\#\#\# Comprehension Questions  
-1\. \*\*Why do we use character tokens instead of words or subwords in this project?\*\*  
-     
-2\. \*\*What does it mean if encode → decode changes the phrase?\*\*  
-     
-3\. \*\*What does BLOCK\_SIZE control, and what does BATCH\_SIZE control?\*\*  
+### Comprehension Questions
+1. **Why do we use character tokens instead of words or subwords in this project?**
+   Character tokens keep the tokenizer very simple and the vocabulary tiny (65 unique characters for Tiny Shakespeare), which makes it easy to inspect, debug, and learn how language models work from scratch without complex preprocessing.
+2. **What does it mean if encode → decode changes the phrase?**
+   It means the tokenizer is lossy or broken—some character wasn't in the vocabulary or the character-to-ID (`stoi`) and ID-to-character (`itos`) mappings aren't exact inverses of each other.
+3. **What does BLOCK_SIZE control, and what does BATCH_SIZE control?**
+   `BLOCK_SIZE` controls the maximum context length (number of consecutive tokens/characters per sequence the model sees at once). `BATCH_SIZE` controls how many independent sequences are processed in parallel during a single training step. 
    
 
 \---
