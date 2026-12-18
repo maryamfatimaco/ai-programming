@@ -171,28 +171,31 @@ The masked causal self-attention map is strictly lower-triangular. The entire up
 
 \---
 
-\#\# Mission 06 · Assemble the Transformer  
-\*\*Lesson:\*\* \[https\://lerabyte.github.io/llm-from-scratch/lessons/06-transformer.html\](https\://lerabyte.github.io/llm-from-scratch/lessons/06-transformer.html)
+## Mission 06 · Assemble the Transformer
+**Lesson:** https://lerabyte.github.io/llm-from-scratch/lessons/06-transformer.html
 
-\#\#\# Checkpoint Evidence  
-\<\!-- Paste logits shape, finite loss value, and parameter count \--\>  
-\[Paste checkpoint output here\]
+### Checkpoint Evidence
+Logits shape: torch.Size([2048, 65])
+Loss: 4.34304141998291
+Parameters: 816,705
 
-\#\#\# Experiment  
-\* \*\*What I changed:\*\* Printed parameter counts for 1, 2, and 4 layers without training.  
-\* \*\*Parameter counts:\*\*  
-  \* 1 layer: \[count\]  
-  \* 2 layers: \[count\]  
-  \* 4 layers: \[count\]  
-\* \*\*Which parts grow with depth:\*\*   
-\* \*\*Prediction (which model trains more slowly and why):\*\* 
+### Experiment
+* **What I changed:** Instantiated the `GPTLanguageModel` with `num_layers` set to 1, 2, and 4 (without training) and printed both total parameter counts and Transformer block parameter counts for each depth.
+* **Outputs:**
+  * num_layers = 1 | Total params: 223,041 | Transformer blocks params: 197,888
+  * num_layers = 2 | Total params: 420,929 | Transformer blocks params: 395,776
+  * num_layers = 4 | Total params: 816,705 | Transformer blocks params: 791,552
+* **What I expected:** I expected the total parameter count to increase linearly with each added layer, while the embedding and output layers stayed the same size.
+* **What actually happened:** Every single Transformer block adds exactly 197,888 parameters. Going from 1 to 2 layers doubled the block parameters (197,888 to 395,776), and going from 2 to 4 layers doubled them again (395,776 to 791,552). The remaining parts of the model stayed completely fixed at 25,153 parameters regardless of depth (`223,041 - 197,888 = 25,153`).
+* **Interpretation (which parts grow and which model trains slowest):** The parts that grow with depth are the stacked Transformer blocks, specifically the multi-head self-attention projections (query, key, value, and output projection), the feed-forward network layers, and the two LayerNorm layers inside each block. The token embeddings, positional embeddings, final LayerNorm, and `lm_head` do not change with depth. The 4-layer model will train the slowest because it has nearly four times as many parameters as the 1-layer model and must pass data sequentially through all four blocks during both the forward pass and backpropagation, requiring more matrix multiplications and gradient updates per step.
 
-\#\#\# Comprehension Questions  
-1\. \*\*Why does one attention head need multiple heads (multi-head attention)?\*\*  
-     
-2\. \*\*What is the role of the feed-forward layer compared to attention?\*\*  
-     
-3\. \*\*What is the purpose of residual connections?\*\*  
+### Comprehension Questions
+1. **Why use multiple attention heads instead of one big head?**
+   Multiple heads let the model attend to different types of relationships at the same time in parallel. For example, one head might focus on spelling and adjacent letters, another on punctuation or line breaks, and another on speaker names earlier in the context.
+2. **What do residual connections (`x + sublayer(x)`) help with?**
+   Residual connections create a direct highway for gradients to flow backward through deep networks during training, preventing vanishing gradients and making it much easier to optimize stacked layers. They also let each block learn a small refinement to the existing representation rather than rewriting it from scratch.
+3. **What is the role of the feed-forward network after attention?**
+   While self-attention lets tokens gather information from other tokens in the sequence, the feed-forward network processes each token's combined information independently. It adds nonlinear computation capacity so the model can think about and transform what it gathered before passing it to the next layer.
    
 
 \---
