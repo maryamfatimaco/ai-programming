@@ -143,28 +143,30 @@ logits:          torch.Size([32, 64, 65])
 
 \---
 
-\#\# Mission 05 · Teach It What Matters  
-\*\*Lesson:\*\* https\://lerabyte.github.io/llm-from-scratch/lessons/05-attention.html
+## Mission 05 · Teach It What Matters
+**Lesson:** https://lerabyte.github.io/llm-from-scratch/lessons/05-attention.html
 
-\#\#\# Checkpoint Evidence  
-\<\!-- Embed a screenshot of your lower-triangular attention map \--\>  
-\!\[Attention Map\](path/to/attention\_map.png)
+### Checkpoint Evidence
+The masked causal self-attention map is strictly lower-triangular. The entire upper-right triangle is black (zero attention weight), confirming that each position only attends to itself and earlier positions, while position 0 attends 100% (1.0) to itself.
+![Causal Attention Map Masked](path/to/mission05_masked.png)
 
-\#\#\# Experiment  
-\* \*\*What I changed:\*\* Temporarily removed the causal mask and inspected the resulting attention map.  
-\* \*\*Observation / Screenshot:\*\* \<\!-- Describe or embed the unmasked map \--\>  
-\* \*\*What I expected:\*\*   
-\* \*\*What actually happened:\*\*   
-\* \*\*Interpretation (why low loss alone doesn't prove a setup is valid):\*\* 
+### Experiment
+* **What I changed:** Temporarily removed the causal mask (`use_mask=False`) and plotted the resulting attention map on the same input slice.
+* **Observation / Screenshot:** With the mask removed, the entire 16x16 grid lights up with non-zero weights, including the upper-right triangle. The colorbar scale also shifts down from 1.0 to 0.40 because each row's attention probability is now spread across all 16 positions instead of only past positions.
+![Unmasked Attention Map](path/to/mission05_unmasked.png)
+* **What I expected:** I expected the upper-right triangle to fill in with non-zero weights instead of staying black, allowing early positions to see later positions.
+* **What actually happened:** Every position, including position 0, attended to future positions across the full sequence. The code ran cleanly without any shape errors or crashes.
+* **Interpretation (why low loss alone doesn't prove a setup is valid):** Without a causal mask, a language model can cheat during training by peeking at future tokens that contain the answer it is supposed to predict. It would achieve an artificially low training loss without learning how to actually predict the next token. That is why inspecting the attention map and verifying the masking logic matters just as much as watching the loss drop.
 
-\#\#\# Comprehension Questions  
-1\. \*\*What are query, key, and value in one sentence each?\*\*  
-   \* \*\*Query:\*\*   
-   \* \*\*Key:\*\*   
-   \* \*\*Value:\*\*   
-2\. \*\*Why do we scale the dot products by head\_size \*\* \-0.5?\*\*  
-     
-3\. \*\*Why must the mask be applied before softmax?\*\*  
+### Comprehension Questions
+1. **What are query, key, and value in one sentence each?**
+   * **Query:** The query vector represents what the current token is looking for in the sequence.
+   * **Key:** The key vector represents what information each token has to offer so it can be matched against queries.
+   * **Value:** The value vector carries the actual information that gets passed forward and summed together based on the attention weights.
+2. **Why do we scale the dot products by head_size ** -0.5?**
+   Scaling keeps the dot-product scores from growing too large as `head_size` increases, which prevents softmax from saturating into extreme one-hot peaks where gradients become tiny and hard to train.
+3. **Why must the mask be applied before softmax?**
+   Setting future positions to negative infinity before softmax ensures their exponentiated values become exact zeros, so the remaining valid past positions still properly normalize and sum to 1.
    
 
 \---
