@@ -72,28 +72,44 @@ Mission 2 passed.
 
 \---
 
-\#\# Mission 03 · Make It Speak Badly  
-\*\*Lesson:\*\* \[https\://lerabyte.github.io/llm-from-scratch/lessons/03-bigram.html\](https\://lerabyte.github.io/llm-from-scratch/lessons/03-bigram.html)
+## Mission 03 · Make It Speak Badly
+**Lesson:** https://lerabyte.github.io/llm-from-scratch/lessons/03-bigram.html
 
-\#\#\# Checkpoint Evidence  
-\<\!-- Paste before/after generation output \+ evidence of falling loss \--\>  
-\[Paste checkpoint output here\]
+### Checkpoint Evidence
+Loss dropped steadily during 1,000 steps of training:
+- Step 0: loss = 4.7220
+- Step 200: loss = 2.9326
+- Step 400: loss = 2.5531
+- Step 600: loss = 2.5294
+- Step 800: loss = 2.4875
+- Step 999: loss = 2.4567
 
-\#\#\# Experiment  
-\* \*\*What I changed:\*\* Trained one bigram model for 20 steps and another for 500 steps using the same prompt and random seed.  
-\* \*\*Outputs:\*\*  
-  \* 20 steps: \[Paste generated output\]  
-  \* 500 steps: \[Paste generated output\]  
-\* \*\*What I expected:\*\*   
-\* \*\*What actually happened (be specific about spelling, spacing, punctuation, and letter combinations):\*\*   
-\* \*\*Interpretation:\*\* 
+Before training produced pure random characters (e.g., `pYCXxfRkRZd...`), while after training it produced plausible spacing, punctuation, line breaks, and short English-like fragments (`and`, `me`, `MP:`).
 
-\#\#\# Comprehension Questions  
-1\. \*\*Why build a bigram model first when we know it will be bad?\*\*  
-     
-2\. \*\*What are logits?\*\*  
-     
-3\. \*\*What are the five important actions in the training loop?\*\*  
+### Experiment
+* **What I changed:** Trained one bigram model for 20 steps and another for 500 steps using the same prompt (`\n`) and random seed (`1337`).
+* **Outputs:**
+  * 20 steps (final loss: 4.4465): `"\npYCXxfRkRZd\nwc'wfNfT;OlLTEeC K\njxqPToTb?bXAUG:C-SGJO-33SM:C?YI3a\nnhs:LVXJFhXeNuwqhOM$G.tSVr dXlaSZaNevjw3cHPyZWk,f'qZa-oizCjmuX\nnYoR&$FMVTfXibIcB!"`
+  * 500 steps (final loss: 2.5651): `"\n\n\ncExfikRO:\nTI'wi,SThis s, btKEY: set bobeAUS:CaS:gO:3 my d?\nLUCous:\nWanthar u qur, vet?\nF dXENDoate awice my.\nWhastacomzoroup\nYow&$FMETf is"`
+* **What I expected:** I expected 20 steps to still look almost completely random with a high loss, and 500 steps to drop the loss significantly and start picking up real word spacing and common English letter combinations.
+* **What actually happened (specifics on spelling, spacing, punctuation, and letter combinations):**
+  * **Loss:** Dropped from `4.4465` at 20 steps to `2.5651` at 500 steps.
+  * **Spelling & letter combinations:** At 20 steps, characters are random mixtures of upper/lowercase letters, digits, and symbols (`pYCXxfRkRZd`, `SGJO-33SM`, `oizCjmuX`). At 500 steps, recognizable short words and English bigrams appear (`This`, `set`, `my`, `is`, `vet`, `th`, `an`, `er`).
+  * **Spacing:** At 20 steps, spaces are rare and create long unbroken strings. At 500 steps, words are separated by regular spaces much more closely matching real text.
+  * **Punctuation & structure:** At 20 steps, punctuation is scattered randomly (`;`, `?`, `-`, `$`, `&`). At 500 steps, colons and newlines begin mimicking Shakespearean speaker-label formatting (`cExfikRO:\n`, `LUCous:\n`), though rare symbols like `$` and `3` still occasionally leak in.
+* **Interpretation:** Even though a bigram model can only look at the single previous character, 500 steps of training is enough for it to learn basic character transition frequencies—like which letters commonly follow one another, when spaces occur, and that colons are often followed by newlines.
+
+### Comprehension Questions
+1. **Why build a bigram model first when we know it will be bad?**
+   It serves as a simple, working baseline that verifies the entire training, loss, and text-generation pipeline end-to-end before adding complexity. It also gives you a clear performance benchmark to prove later improvements (like embeddings and attention) actually help.
+2. **What are logits?**
+   Logits are the raw, unnormalized score predictions output by the model for every character in the vocabulary at each position. Passing logits through softmax converts them into a probability distribution that sums to 1.
+3. **What are the five important actions in the training loop?**
+   1. Fetch a batch of input/target data 
+   2. Run the forward pass to compute predictions and loss.
+   3. Clear old gradients .
+   4. Run backpropagation to compute new gradients .
+   5. Update the model's weights.
    
 
 \---
