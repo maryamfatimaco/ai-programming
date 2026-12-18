@@ -114,28 +114,31 @@ Before training produced pure random characters (e.g., `pYCXxfRkRZd...`), while 
 
 \---
 
-\#\# Mission 04 · Give It a Memory  
-\*\*Lesson:\*\* \[https\://lerabyte.github.io/llm-from-scratch/lessons/04-context.html\](https\://lerabyte.github.io/llm-from-scratch/lessons/04-context.html)
+## Mission 04 · Give It a Memory
+**Lesson:** https://lerabyte.github.io/llm-from-scratch/lessons/04-context.html
 
-\#\#\# Checkpoint Evidence  
-\<\!-- Paste shape outputs for token IDs, token vectors, context vectors, and logits \--\>  
-\[Paste checkpoint output here\]
+### Checkpoint Evidence
+token IDs:       torch.Size([32, 64])
+token vectors:   torch.Size([32, 64, 32])
+context vectors: torch.Size([32, 64, 32])
+logits:          torch.Size([32, 64, 65])
 
-\#\#\# Experiment  
-\* \*\*What I changed:\*\* Replaced the causal (lower-triangular) matrix with an identity matrix to remove communication between positions.  
-\* \*\*Comparison (loss & generation):\*\*  
-  \* Causal average: \[Loss / output\]  
-  \* Identity matrix: \[Loss / output\]  
-\* \*\*What I expected:\*\*   
-\* \*\*What actually happened:\*\*   
-\* \*\*Interpretation:\*\* 
+### Experiment
+* **What I changed:** Replaced the causal (lower-triangular) average matrix with an identity matrix to remove communication between positions, then compared both loss and generated text after 600 training steps.
+* **Comparison (loss & generation):**
+  * Causal average (final loss: 3.1277): `'\nCAUELSRRR0:\n0c0wE,ST OL T,e\ntK\nna:iPeo MBbeAu etaSth0ta SM:dalaha\nnhs:ar hthheuuwqhrt vetb r dtlahoaoe awccr   aeefnsdaeuy'`
+  * Identity matrix (final loss: 2.4871): `'\n\n\ncExthantridcowilen is by bth\n\nHAPet bube d eravegrth my calatanss:\nWanthar usqurthe.\nWar dilasoate awice my.\n\nOnstacom'`
+* **What I expected:** I expected the causal average to beat the identity matrix because it can see previous characters instead of only the current character.
+* **What actually happened:** The identity matrix achieved a noticeably lower loss (`2.4871` vs. `3.1277`) and produced cleaner, more bigram-like words and punctuation (`is`, `by`, `my`, speaker labels with colons). The causal average produced much messier output with odd capitalization and digits/symbols.
+* **Interpretation:** A uniform, unweighted causal average treats every earlier character equally, which washes out the signal from the most recent character (the strongest immediate cue for predicting the next character). This proves that simply giving a model "memory" isn't enough—it needs *selective, learned* weighting (self-attention), which is what Mission 05 introduces.
 
-\#\#\# Comprehension Questions  
-1\. \*\*Why is a token ID not enough? Why do we need embeddings?\*\*  
-     
-2\. \*\*Why is position information necessary? (Think about "dog bites man" vs. "man bites dog")\*\*  
-     
-3\. \*\*What does the lower-triangular matrix enforce?\*\*  
+### Comprehension Questions
+1. **Why is a token ID not enough? Why do we need embeddings?**
+   A token ID is just an arbitrary label (like index 42 vs. index 43), so its numerical value doesn't carry any meaning or similarity between characters. Embeddings map each ID to a dense vector of learnable numbers where the model can encode useful features and relationships.
+2. **Why is position information necessary? (Think about "dog bites man" vs. "man bites dog")**
+   Without positional embeddings, the model treats a sequence like an unordered bag of tokens—it can't tell which character came first, second, or last. Adding position embeddings lets the model distinguish word and character order.
+3. **What does the lower-triangular matrix enforce?**
+   It enforces **causality** each position can only look at itself and earlier positions, never peeking ahead at future tokens it's supposed to be predicting.
    
 
 \---
